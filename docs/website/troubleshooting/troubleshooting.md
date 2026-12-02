@@ -2,10 +2,11 @@
 
 **Included in Free**
 
-## The plugin shows a notice and does nothing
+## The plugin cannot be activated, or does nothing
 
-- **BuddyPress missing or older than 12.0.0.** Install, activate or update BuddyPress.
-- **BuddyBoss active.** The plugin does not run with BuddyBoss. Use its native filtering.
+- **BuddyPress missing.** WordPress will not activate the plugin until BuddyPress is active.
+- **BuddyPress older than 12.0.0.** The plugin shows a notice and does not run. Update BuddyPress.
+- **BuddyBoss Platform active.** The plugin does not run on BuddyBoss. Use its native filtering.
 
 ## Settings do not save
 

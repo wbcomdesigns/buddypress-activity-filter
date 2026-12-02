@@ -26,4 +26,4 @@ Version 4.0.0 removed the Custom Post Types tab and the activities it generated.
 ## Compatibility
 
 - Works with the BuddyPress Legacy and Nouveau template packs.
-- BuddyBoss is not supported. The plugin shows a notice and does not run.
+- BuddyBoss is not supported. WordPress will not activate the plugin on BuddyBoss Platform, which has its own activity filtering. A copy that was already active stays off.

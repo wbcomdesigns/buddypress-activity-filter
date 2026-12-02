@@ -118,18 +118,10 @@ if ( ! class_exists( 'BP_Activity_Filter' ) ) {
 		 * @since 3.1.0
 		 */
 		public function init() {
-			// Check if BuddyPress is active.
+			// "Requires Plugins: buddypress" stops activation without BuddyPress, and BuddyBoss
+			// Platform is not that plugin. This covers a copy that was already active when
+			// BuddyPress went away or BuddyBoss replaced it.
 			if ( ! $this->is_buddypress_active() ) {
-				add_action( 'admin_notices', array( $this, 'buddypress_required_notice' ) );
-				add_action( 'network_admin_notices', array( $this, 'buddypress_required_notice' ) );
-				return;
-			}
-
-			// Check if BuddyBoss is active (incompatible). Before the version check: BuddyBoss
-			// reports its own 2.x version, which would read as an outdated BuddyPress.
-			if ( $this->is_buddyboss_active() ) {
-				add_action( 'admin_notices', array( $this, 'buddyboss_incompatible_notice' ) );
-				add_action( 'network_admin_notices', array( $this, 'buddyboss_incompatible_notice' ) );
 				return;
 			}
 
@@ -289,7 +281,8 @@ if ( ! class_exists( 'BP_Activity_Filter' ) ) {
 		 * @return bool True if BuddyPress is active, false otherwise.
 		 */
 		private function is_buddypress_active() {
-			return class_exists( 'BuddyPress' ) && function_exists( 'buddypress' );
+			// BuddyBoss Platform also defines BuddyPress and buddypress(), so exclude it.
+			return class_exists( 'BuddyPress' ) && function_exists( 'buddypress' ) && ! defined( 'BP_PLATFORM_VERSION' );
 		}
 
 		/**
@@ -305,40 +298,6 @@ if ( ! class_exists( 'BP_Activity_Filter' ) ) {
 
 			$bp_version = buddypress()->version;
 			return version_compare( $bp_version, $this->min_bp_version, '>=' );
-		}
-
-		/**
-		 * Check if BuddyBoss is active.
-		 *
-		 * @since 3.1.0
-		 * @return bool True if BuddyBoss is active, false otherwise.
-		 */
-		private function is_buddyboss_active() {
-			return function_exists( 'buddypress' ) && isset( buddypress()->buddyboss );
-		}
-
-		/**
-		 * Display admin notice when BuddyPress is not active.
-		 *
-		 * @since 3.1.0
-		 */
-		public function buddypress_required_notice() {
-			?>
-			<div class="notice notice-error">
-				<p>
-					<strong>BuddyPress Activity Filter</strong>
-				</p>
-				<p>
-					<?php
-					printf(
-						/* translators: %s: BuddyPress plugin link */
-						esc_html__( 'This plugin requires %s to be installed and active.', 'bp-activity-filter' ),
-						'<a href="' . esc_url( admin_url( 'plugin-install.php?s=buddypress&tab=search&type=term' ) ) . '"><strong>BuddyPress</strong></a>'
-					);
-					?>
-				</p>
-			</div>
-			<?php
 		}
 
 		/**
@@ -361,24 +320,6 @@ if ( ! class_exists( 'BP_Activity_Filter' ) ) {
 						esc_html( buddypress()->version )
 					);
 					?>
-				</p>
-			</div>
-			<?php
-		}
-
-		/**
-		 * Display admin notice when BuddyBoss is active.
-		 *
-		 * @since 3.1.0
-		 */
-		public function buddyboss_incompatible_notice() {
-			?>
-			<div class="notice notice-error">
-				<p>
-					<strong>BuddyPress Activity Filter</strong>
-				</p>
-				<p>
-					<?php esc_html_e( 'This plugin is not compatible with BuddyBoss due to similar built-in features. Please use BuddyBoss\'s native activity filtering instead.', 'bp-activity-filter' ); ?>
 				</p>
 			</div>
 			<?php
