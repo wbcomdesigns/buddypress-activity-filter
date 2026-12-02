@@ -3,7 +3,7 @@
  * Plugin Name: BuddyPress Activity Filter
  * Plugin URI: https://wordpress.org/plugins/bp-activity-filter/
  * Description: Hide activity types from BuddyPress activity streams and set the default filter members see.
- * Version: 4.0.1
+ * Version: 4.0.2
  * Author: Wbcom Designs
  * Author URI: https://wbcomdesigns.com/
  * License: GPL v2 or later
@@ -34,7 +34,7 @@ define( 'BP_ACTIVITY_FILTER_LOADED', __FILE__ );
 
 // Define plugin constants.
 if ( ! defined( 'BP_ACTIVITY_FILTER_VERSION' ) ) {
-	define( 'BP_ACTIVITY_FILTER_VERSION', '4.0.1' );
+	define( 'BP_ACTIVITY_FILTER_VERSION', '4.0.2' );
 }
 
 if ( ! defined( 'BP_ACTIVITY_FILTER_PLUGIN_DIR' ) ) {
