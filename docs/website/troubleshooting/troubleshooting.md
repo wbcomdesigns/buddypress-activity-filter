@@ -2,10 +2,11 @@
 
 **Included in Free**
 
-## The plugin shows a notice and does nothing
+## The plugin cannot be activated, or does nothing
 
-- **BuddyPress missing or older than 12.0.0.** Install, activate or update BuddyPress.
-- **BuddyBoss active.** The plugin does not run with BuddyBoss. Use its native filtering.
+- **BuddyPress missing.** WordPress will not activate the plugin until BuddyPress is active.
+- **BuddyPress older than 12.0.0.** The plugin shows a notice and does not run. Update BuddyPress.
+- **BuddyBoss Platform active.** The plugin does not run on BuddyBoss. Use its native filtering.
 
 ## Settings do not save
 
@@ -15,6 +16,7 @@
 ## The default filter is not applied
 
 - The site-wide default does not apply to group streams.
+- The default applies even when your site sends no full Referer header (`Referrer-Policy: strict-origin` or `no-referrer`). Versions before 4.0.2 skipped it there, so the dropdown read the default while the stream was unfiltered. Update the plugin.
 - The default only sets the starting view of the plain stream. A search, a hashtag view and tabs added by other plugins show every matching item on purpose. To apply it to another plugin's scope, add that scope with `bp_activity_filter_default_scopes`.
 - A member's own choice, remembered in their browser, wins over your default. Test in a private window or another account.
 - The default is a hidden type. The stream would be empty, so the setting shows "(hidden)" and a warning. Pick a visible type.

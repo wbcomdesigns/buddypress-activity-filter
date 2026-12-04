@@ -11,7 +11,7 @@
 
 ## Not supported
 
-BuddyBoss. It has similar built-in activity filtering, so the plugin shows an admin notice and does not run when BuddyBoss is detected.
+BuddyBoss Platform. The plugin requires BuddyPress, so wordPress will not activate the plugin on BuddyBoss Platform, which has its own activity filtering. A copy that was already active stays off.
 
 ## Multisite
 

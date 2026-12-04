@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: buddypress
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,7 +122,7 @@ It was removed in 4.0.0. The feature recorded every custom post type under the b
 
 = Is this compatible with BuddyBoss? =
 
-No, BuddyBoss has similar built-in features, so this plugin is not compatible and will display a notice if BuddyBoss is detected. BuddyBoss users should use the native activity filtering features.
+No, BuddyBoss has similar built-in features. WordPress will not activate this plugin on BuddyBoss Platform, and a copy that was already active stays off. BuddyBoss users should use the native activity filtering features.
 
 = How do I reset to default settings? =
 
@@ -147,6 +147,12 @@ Filtering happens server-side inside the query BuddyPress already runs, so the p
 3. Hidden Activities tab: tick the types to remove from every stream. Status updates and replies always stay visible.
 
 == Changelog ==
+
+= 4.0.2 - December 2026 =
+
+* Fix      - The site-wide default filter now applies on the first load and on Load More on sites that send no full Referer header, where the dropdown showed the default above an unfiltered stream.
+* Fix      - The filter dropdown now reads "Everything" during a search, a hashtag view or another plugin's tab, matching the results shown, and returns to the default when the search is cleared.
+* Compat   - The BuddyPress and BuddyBoss notices are replaced by WordPress's own required-plugin check: the plugin cannot be activated without BuddyPress, and stays off on BuddyBoss Platform.
 
 = 4.0.1 - November 2026 =
 

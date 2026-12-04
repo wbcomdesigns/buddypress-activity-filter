@@ -472,8 +472,8 @@ class BP_Activity_Filter_Frontend {
 		}
 		$hidden = array_values( array_unique( $hidden ) );
 
+		ob_start();
 		?>
-		<script type="text/javascript">
 		(function () {
 			try {
 				var current = <?php echo wp_json_encode( $this->get_defaults_signature() ); ?>;
@@ -495,7 +495,9 @@ class BP_Activity_Filter_Frontend {
 				} );
 
 				var store = JSON.parse( window.sessionStorage.getItem( 'bp-activity' ) || '{}' );
-				var remembered = ( store && store.filter ) ? String( store.filter ) : ( cookieFilter || '' );
+				var pickedNow = null;
+				try { pickedNow = window.sessionStorage.getItem( 'baf-picked' ); } catch ( e ) {}
+				var remembered = null !== pickedNow ? pickedNow : ( ( store && store.filter ) ? String( store.filter ) : ( cookieFilter || '' ) );
 
 				var defaultChanged = stamped !== current;
 				var rememberedHidden = false;
@@ -512,13 +514,14 @@ class BP_Activity_Filter_Frontend {
 
 				delete store.filter;
 				window.sessionStorage.setItem( 'bp-activity', JSON.stringify( store ) );
+				window.sessionStorage.removeItem( 'baf-picked' );
 
 				document.cookie = 'bp-activity-filter=; path=/; max-age=0';
 				document.cookie = STAMP + '=' + encodeURIComponent( current ) + '; path=/; max-age=31536000; samesite=lax';
 			} catch ( e ) {}
 		})();
-		</script>
 		<?php
+		wp_print_inline_script_tag( ob_get_clean() );
 	}
 
 	/**
@@ -560,16 +563,7 @@ class BP_Activity_Filter_Frontend {
 			return false;
 		}
 
-		/**
-		 * Scopes the admin default applies to.
-		 *
-		 * @since 4.0.1
-		 * @param string[] $scopes BuddyPress core activity scopes.
-		 */
-		$default_scopes = (array) apply_filters(
-			'bp_activity_filter_default_scopes',
-			array( 'all', 'just-me', 'friends', 'groups', 'favorites', 'mentions', 'following' )
-		);
+		$default_scopes = $this->get_default_scopes();
 
 		foreach ( explode( ',', $scope ) as $one ) {
 			if ( ! in_array( trim( $one ), $default_scopes, true ) ) {
@@ -578,6 +572,27 @@ class BP_Activity_Filter_Frontend {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Activity scopes the admin default applies to (BuddyPress core scopes).
+	 *
+	 * @since 4.0.2
+	 * @return string[]
+	 */
+	private function get_default_scopes() {
+		/**
+		 * Scopes the admin default applies to.
+		 *
+		 * @since 4.0.1
+		 * @param string[] $scopes BuddyPress core activity scopes.
+		 */
+		return array_values(
+			(array) apply_filters(
+				'bp_activity_filter_default_scopes',
+				array( 'all', 'just-me', 'friends', 'groups', 'favorites', 'mentions', 'following' )
+			)
+		);
 	}
 
 	/**
@@ -623,98 +638,105 @@ class BP_Activity_Filter_Frontend {
 			return;
 		}
 
+		ob_start();
 		?>
-		<script type="text/javascript">
-		document.addEventListener('DOMContentLoaded', function() {
-			// Wait a moment for BuddyPress to initialize.
-			setTimeout(function() {
-				var dropdown = document.getElementById('activity-filter-by');
-				if (!dropdown) {
+		(function () {
+			/*
+			 * Nouveau builds every stream request (Load More, tabs, search) from the dropdown.
+			 * So the default is set on the request itself, and the dropdown is then made to show
+			 * what the request asked for. A request that leaves before this hook (the first load)
+			 * carries an empty filter, and the server applies the default to it.
+			 *
+			 * Only a change on the dropdown is the member's own pick (remembered for the tab
+			 * session, as Nouveau does); that request is left alone. Anything else is the synced
+			 * default: on a search or another plugin's tab it is dropped and the dropdown reads
+			 * Everything, on a core stream it is applied and the dropdown reads the default.
+			 */
+			var DEFAULT_FILTER = <?php echo wp_json_encode( (string) $filter_to_apply ); ?>;
+			var DEFAULT_SCOPES = <?php echo wp_json_encode( $this->get_default_scopes() ); ?>;
+			var PICKED         = 'baf-picked';
+
+			function picked() {
+				try { return window.sessionStorage.getItem( PICKED ); } catch ( e ) { return null; }
+			}
+
+			// Options can carry a combined key, e.g. "friendship_accepted,friendship_created".
+			function show( value ) {
+				var dropdown = document.getElementById( 'activity-filter-by' );
+				if ( ! dropdown ) {
 					return;
 				}
+				var match = Array.prototype.filter.call( dropdown.options, function ( option ) {
+					return '' === value ? ( '0' === option.value || '-1' === option.value ) : ( option.value === value || option.value.split( ',' ).indexOf( value ) !== -1 );
+				} )[0];
+				if ( match ) {
+					dropdown.value = match.value; // Assignment fires no change event, so it is never read as a pick.
+				}
+			}
 
-				var filterValue = '<?php echo esc_js( $filter_to_apply ); ?>';
+			function param( data, key ) {
+				var m = data.match( new RegExp( '(?:^|&)' + key + '=([^&]*)' ) );
+				return m ? decodeURIComponent( m[1].replace( /\+/g, ' ' ) ) : '';
+			}
 
-				/*
-				 * The member's own filter choice wins over the admin default.
-				 *
-				 * BuddyPress Nouveau remembers it in sessionStorage under "bp-activity"
-				 * and re-applies it to the stream over AJAX. If we overwrote the dropdown
-				 * with the admin default here, the control would claim one filter while
-				 * the stream below it showed another. Mirror what BuddyPress actually
-				 * applied instead.
-				 */
-				try {
-					var bpState = JSON.parse(window.sessionStorage.getItem('bp-activity') || 'null');
-					if (bpState && bpState.filter) {
-						var stored = String(bpState.filter);
-						var matchStored = Array.prototype.filter.call(dropdown.options, function(option) {
-							return option.value === stored || option.value.split(',').indexOf(stored) !== -1;
-						})[0];
-						// Only mirror a stored filter the dropdown can still show. A
-						// hidden type leaves no option, and keeping it made the control
-						// say Everything while the AJAX stream asked for the dead type.
-						if (matchStored) {
-							filterValue = stored;
-						} else {
-							delete bpState.filter;
-							window.sessionStorage.setItem('bp-activity', JSON.stringify(bpState));
-						}
-					}
-				} catch (e) {}
+			function withParam( data, key, value ) {
+				var re = new RegExp( '((?:^|&)' + key + '=)[^&]*' );
+				value = encodeURIComponent( value );
+				return re.test( data ) ? data.replace( re, '$1' + value ) : data + '&' + key + '=' + value;
+			}
 
-				// BuddyPress renders some options under a combined key, e.g. friendships
-				// are listed as "friendship_accepted,friendship_created". Assigning the
-				// single type to dropdown.value would not match any option and would
-				// leave the dropdown blank, so match on the combined parts as well.
-				var selected = Array.prototype.filter.call(dropdown.options, function(option) {
-					return option.value === filterValue || option.value.split(',').indexOf(filterValue) !== -1;
-				})[0];
+			function isSearchOrForeignScope( data ) {
+				var search = param( data, 'search_terms' );
+				if ( '' === search.trim() ) {
+					// BuddyPress Hashtags links a #tag as ?activity_search=%23tag on the page URL.
+					search = new URLSearchParams( window.location.search ).get( 'activity_search' ) || '';
+				}
+				if ( '' !== search.trim() ) {
+					return true;
+				}
+				return param( data, 'scope' ).split( ',' ).some( function ( scope ) {
+					scope = scope.trim();
+					return '' !== scope && DEFAULT_SCOPES.indexOf( scope ) === -1;
+				} );
+			}
 
-				if (!selected) {
+			document.addEventListener( 'change', function ( event ) {
+				if ( event.target && 'activity-filter-by' === event.target.id ) {
+					try { window.sessionStorage.setItem( PICKED, event.target.value ); } catch ( e ) {}
+				}
+			}, true );
+
+			if ( ! window.jQuery ) {
+				return;
+			}
+
+			window.jQuery.ajaxPrefilter( function ( opts ) {
+				if ( typeof opts.data !== 'string' || opts.data.indexOf( 'action=activity_filter' ) === -1 ) {
 					return;
 				}
-
-				// Only reflect the value in the dropdown. Do NOT write the
-				// bp-activity-filter cookie here.
-				//
-				// That cookie is the *member's own* choice, and it outranks the admin
-				// default. Writing the default into it turned the admin's setting into a
-				// permanent per-visitor preference: once a visitor had loaded the page,
-				// their cookie pinned the old value and the site owner could never change
-				// the default for them again. BuddyPress (Legacy pack) sets this cookie itself
-				// when the member actually picks a filter, which is the only time it should be set.
-				dropdown.value = selected.value;
-
-				/*
-				 * Nouveau POSTs the dropdown value on every request and writes it into
-				 * sessionStorage itself, so the synced default looks exactly like a member's
-				 * pick to the server and to storage. Only a change event on the dropdown (our own
-				 * assignment fires none) is a pick: remember it, and mark every other request that carries
-				 * the dropdown value, so a search or another plugin's tab is not narrowed.
-				 */
-				var PICKED = 'baf-picked';
-				dropdown.addEventListener('change', function() {
-					try { window.sessionStorage.setItem(PICKED, dropdown.value); } catch (e) {}
-				});
-
-				if (!window.jQuery) {
+				var own = picked();
+				if ( null !== own && param( opts.data, 'filter' ) === own ) {
+					return; // The member's own pick.
+				}
+				if ( isSearchOrForeignScope( opts.data ) ) {
+					opts.data = withParam( opts.data, 'filter', '' );
+					show( '' );
 					return;
 				}
-				window.jQuery.ajaxPrefilter(function(opts) {
-					if (typeof opts.data !== 'string' || opts.data.indexOf('action=activity_filter') === -1) {
-						return;
-					}
-					var picked = null;
-					try { picked = window.sessionStorage.getItem(PICKED); } catch (e) {}
-					if (dropdown.value === selected.value && picked !== dropdown.value) {
-						opts.data += '&baf_synced=1';
-					}
-				});
-			}, 50);
-		});
-		</script>
+				opts.data = withParam( opts.data, 'filter', DEFAULT_FILTER ) + '&baf_synced=1';
+				show( DEFAULT_FILTER );
+			} );
+
+			// The first request can leave before the dropdown exists; show the default once it does.
+			document.addEventListener( 'DOMContentLoaded', function () {
+				var own = picked();
+				if ( null === own ) {
+					show( DEFAULT_FILTER );
+				}
+			} );
+		})();
 		<?php
+		wp_print_inline_script_tag( ob_get_clean() );
 	}
 
 	/**
@@ -914,6 +936,17 @@ class BP_Activity_Filter_Frontend {
 		}
 
 		if ( function_exists( 'bp_is_activity_directory' ) && bp_is_activity_directory() ) {
+			return 'sitewide';
+		}
+
+		// An activity AJAX request whose screen BuddyPress could not resolve. BuddyPress
+		// works the screen out from the HTTP Referer, and a site that sends only the
+		// origin (Referrer-Policy: strict-origin / no-referrer) leaves it empty. BuddyPress
+		// then serves the site-wide stream, so the site-wide default is the one that applies.
+		// Scoped to the stream request itself so other plugins' AJAX activity widgets keep no default.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only routing check; BP verifies its own nonce.
+		$action = isset( $_POST['action'] ) ? sanitize_key( wp_unslash( $_POST['action'] ) ) : '';
+		if ( wp_doing_ajax() && 'activity_filter' === $action && function_exists( 'bp_current_component' ) && ! bp_current_component() ) {
 			return 'sitewide';
 		}
 

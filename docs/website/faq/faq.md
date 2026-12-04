@@ -32,7 +32,7 @@ Themes using the BuddyPress Legacy or Nouveau template pack.
 
 ## Is BuddyBoss supported?
 
-No. The plugin shows a notice and does not run.
+No. WordPress will not activate the plugin on BuddyBoss Platform, which has its own activity filtering. A copy that was already active stays off.
 
 ## How do I reset the settings?
 
