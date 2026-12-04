@@ -472,8 +472,8 @@ class BP_Activity_Filter_Frontend {
 		}
 		$hidden = array_values( array_unique( $hidden ) );
 
+		ob_start();
 		?>
-		<script type="text/javascript">
 		(function () {
 			try {
 				var current = <?php echo wp_json_encode( $this->get_defaults_signature() ); ?>;
@@ -520,8 +520,8 @@ class BP_Activity_Filter_Frontend {
 				document.cookie = STAMP + '=' + encodeURIComponent( current ) + '; path=/; max-age=31536000; samesite=lax';
 			} catch ( e ) {}
 		})();
-		</script>
 		<?php
+		wp_print_inline_script_tag( ob_get_clean() );
 	}
 
 	/**
@@ -638,8 +638,8 @@ class BP_Activity_Filter_Frontend {
 			return;
 		}
 
+		ob_start();
 		?>
-		<script type="text/javascript">
 		(function () {
 			/*
 			 * Nouveau builds every stream request (Load More, tabs, search) from the dropdown.
@@ -735,8 +735,8 @@ class BP_Activity_Filter_Frontend {
 				}
 			} );
 		})();
-		</script>
 		<?php
+		wp_print_inline_script_tag( ob_get_clean() );
 	}
 
 	/**
