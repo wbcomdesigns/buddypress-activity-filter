@@ -25,7 +25,7 @@ Remove activity types from your community without deleting anything.
 
 ## Hidden types and defaults
 
-A hidden type cannot be chosen as a default filter. See [Default Filters](default-filters.md).
+A hidden type cannot be chosen as a default filter. If you hide the type that is already the default, the stream ignores that default and shows Everything until you pick a visible type. See [Default Filters](default-filters.md).
 
 ## Activities from the removed Custom Post Types feature
 
