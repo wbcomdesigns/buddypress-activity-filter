@@ -15,9 +15,9 @@ $bpaf_default_filter         = BP_Activity_Filter_Migration::get_option_with_fal
 $bpaf_profile_default_filter = BP_Activity_Filter_Migration::get_option_with_fallback( 'bp_activity_filter_profile_default', '-1' );
 $bpaf_activity_actions       = BP_Activity_Filter_Helper::get_activity_actions();
 
-// A hidden type is stripped from the stream by the Hidden Activities tab, so
-// choosing it here would leave every visitor looking at an empty stream with no
-// explanation. Keep hidden types out of both lists.
+// A hidden type is stripped from the stream by the Hidden Activities tab, so the
+// front end ignores it as a default and shows Everything. Keep hidden types out of
+// both lists.
 //
 // One exception: if a hidden type is ALREADY the stored default - either it was
 // set before it was hidden, or the site is upgrading - it stays in the list,
@@ -91,7 +91,7 @@ foreach ( $bpaf_rendered_options as $bpaf_rendered_option ) :
 					</p>
 					<?php if ( $bpaf_default_is_hidden ) : ?>
 						<p class="description bpaf-description--warning">
-							<?php esc_html_e( 'This type is hidden on the Hidden Activities tab, so the site-wide stream will show nothing. Pick a visible type, or make this one visible again.', 'bp-activity-filter' ); ?>
+							<?php esc_html_e( 'This type is hidden on the Hidden Activities tab, so it is ignored and the site-wide stream shows Everything. Pick a visible type, or make this one visible again.', 'bp-activity-filter' ); ?>
 						</p>
 					<?php endif; ?>
 				</td>
@@ -131,7 +131,7 @@ foreach ( $bpaf_rendered_options as $bpaf_rendered_option ) :
 					</p>
 					<?php if ( $bpaf_profile_default_is_hidden ) : ?>
 						<p class="description bpaf-description--warning">
-							<?php esc_html_e( 'This type is hidden on the Hidden Activities tab, so member profile streams will show nothing. Pick a visible type, or make this one visible again.', 'bp-activity-filter' ); ?>
+							<?php esc_html_e( 'This type is hidden on the Hidden Activities tab, so it is ignored and member profile streams show Everything. Pick a visible type, or make this one visible again.', 'bp-activity-filter' ); ?>
 						</p>
 					<?php endif; ?>
 				</td>

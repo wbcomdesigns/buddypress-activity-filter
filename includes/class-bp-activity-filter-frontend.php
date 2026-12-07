@@ -912,7 +912,15 @@ class BP_Activity_Filter_Frontend {
 		 * @param string $default_filter Default filter value.
 		 * @param string $context        Filter context (profile, sitewide).
 		 */
-		return apply_filters( 'bp_activity_filter_default', $default_filter, $context );
+		$default_filter = apply_filters( 'bp_activity_filter_default', $default_filter, $context );
+
+		// Hidden types are stripped from every stream, so a default made only of hidden
+		// types would show nothing under a dropdown that reads Everything. Ignore it.
+		if ( $default_filter && ! array_diff( explode( ',', (string) $default_filter ), $this->get_hidden_activities() ) ) {
+			return '';
+		}
+
+		return (string) $default_filter;
 	}
 
 	/**

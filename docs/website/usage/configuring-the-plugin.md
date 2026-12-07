@@ -25,6 +25,6 @@ Each tab saves on its own. Saving one tab does not change the other.
 
 ## Order matters
 
-A type you hide cannot be chosen as a default, because the stream would be empty. If a default is already set to a type you then hide, it stays selected, is marked "(hidden)" and shows a warning. Pick a visible type to fix it.
+A type you hide cannot be chosen as a default. If a default is already set to a type you then hide, it stays selected, is marked "(hidden)" and shows a warning, and the stream ignores it and shows Everything. Pick a visible type to use a default again.
 
 See [Default Filters](../features/default-filters.md) and [Hidden Activities](../features/hidden-activities.md).
