@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: BuddyPress Activity Filter\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bp-activity-"
 "filter\n"
-"POT-Creation-Date: 2026-08-14T08:47:16+00:00\n"
+"POT-Creation-Date: 2026-12-07T06:37:43+00:00\n"
 "PO-Revision-Date: 2025-07-29 01:19+0530\n"
 "Last-Translator: Varun Dubey <vapvarun@gmail.com>\n"
 "Language-Team: Varun Dubey <vapvarun@gmail.com>\n"
@@ -74,18 +74,12 @@ msgstr ""
 msgid "Plugin Activation Error"
 msgstr "Plugin activatie fout"
 
-#: buddypress-activity-filter.php:263 includes/admin/views/shell.php:66
+#: buddypress-activity-filter.php:260 includes/admin/views/shell.php:66
 msgid "Settings"
 msgstr "Instellingen"
 
-#. translators: %s: BuddyPress plugin link
-#: buddypress-activity-filter.php:330
-#, php-format
-msgid "This plugin requires %s to be installed and active."
-msgstr "Deze plugin vereist dat %s geïnstalleerd en actief is."
-
 #. translators: 1: required version, 2: current version
-#: buddypress-activity-filter.php:354
+#: buddypress-activity-filter.php:318
 #, php-format
 msgid ""
 "This plugin requires BuddyPress version %1$s or higher. You are running "
@@ -93,20 +87,11 @@ msgid ""
 msgstr ""
 "Deze plugin vereist BuddyPress versie %1$s of hoger. Je gebruikt versie %2$s."
 
-#: buddypress-activity-filter.php:376
-msgid ""
-"This plugin is not compatible with BuddyBoss due to similar built-in "
-"features. Please use BuddyBoss's native activity filtering instead."
-msgstr ""
-"Deze plugin is niet compatibel met BuddyBoss vanwege vergelijkbare "
-"ingebouwde functies. Gebruik in plaats daarvan de ingebouwde "
-"activiteitenfilter van BuddyBoss."
-
-#: buddypress-activity-filter.php:439
+#: buddypress-activity-filter.php:385
 msgid "Cloning instances of this class is forbidden."
 msgstr "Het klonen van instanties van deze klasse is verboden."
 
-#: buddypress-activity-filter.php:452
+#: buddypress-activity-filter.php:398
 msgid "Unserializing instances of this class is forbidden."
 msgstr "Het deserialiseren van instanties van deze klasse is verboden."
 
@@ -423,8 +408,9 @@ msgstr ""
 
 #: includes/admin/views/settings-default.php:94
 msgid ""
-"This type is hidden on the Hidden Activities tab, so the site-wide stream "
-"will show nothing. Pick a visible type, or make this one visible again."
+"This type is hidden on the Hidden Activities tab, so it is ignored and the "
+"site-wide stream shows Everything. Pick a visible type, or make this one "
+"visible again."
 msgstr ""
 
 #: includes/admin/views/settings-default.php:101
@@ -441,8 +427,9 @@ msgstr ""
 
 #: includes/admin/views/settings-default.php:134
 msgid ""
-"This type is hidden on the Hidden Activities tab, so member profile streams "
-"will show nothing. Pick a visible type, or make this one visible again."
+"This type is hidden on the Hidden Activities tab, so it is ignored and "
+"member profile streams show Everything. Pick a visible type, or make this "
+"one visible again."
 msgstr ""
 
 #: includes/admin/views/settings-hidden.php:23
@@ -552,7 +539,7 @@ msgid "Save Settings"
 msgstr "Instellingen Opslaan"
 
 #. translators: %s: The activity type that has been disabled.
-#: includes/class-bp-activity-filter-frontend.php:637
+#: includes/class-bp-activity-filter-frontend.php:879
 #, php-format
 msgid "Activity type \"%s\" has been disabled by administrator."
 msgstr ""
